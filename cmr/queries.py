@@ -510,14 +510,14 @@ class GranuleQuery(Query):
         self.params['instrument'] = instrument
         return self
 
-    def platform(self, platform=""):
+    def platform(self, platform=''):
         """
         Filter by the satellite platform the granule came from.
 
         :param platform: name of the satellite
         :returns: Query instance
         """
-
+    
         if not platform:
             raise ValueError("Please provide a value for platform")
 
