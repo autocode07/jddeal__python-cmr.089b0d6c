@@ -444,12 +444,14 @@ class GranuleQuery(Query):
         :param orbit2: upper limit of range
         :returns: Query instance
         """
-
-        if orbit2:
-            self.params['orbit_number'] = quote('{},{}'.format(str(orbit1), str(orbit2)))
-        else:
+        if orbit1 is None:
+            return self
+            
+        if orbit2 is None:
             self.params['orbit_number'] = orbit1
-
+        else:
+            self.params['orbit_number'] = "{},{}".format(orbit1, orbit2)
+        
         return self
 
     def day_night_flag(self, day_night_flag):
@@ -459,16 +461,9 @@ class GranuleQuery(Query):
         :param day_night_flag: "day", "night", or "unspecified"
         :returns: Query instance
         """
-
-        if not isinstance(day_night_flag, str):
-            raise TypeError("day_night_flag must be of type str.")
-
-        day_night_flag = day_night_flag.lower()
-
-        if day_night_flag not in ['day', 'night', 'unspecified']:
-            raise ValueError("day_night_flag must be day, night or unspecified.")
-
-        self.params['day_night_flag'] = day_night_flag
+        if day_night_flag:
+            self.params['day_night_flag'] = day_night_flag
+        
         return self
 
     def cloud_cover(self, min_cover=0, max_cover=100):
@@ -479,52 +474,36 @@ class GranuleQuery(Query):
         :param max_cover: maximum percentage of cloud cover
         :returns: Query instance
         """
-
-        if not min_cover and not max_cover:
-            raise ValueError("Please provide at least min_cover, max_cover or both")
-
-        if min_cover and max_cover:
-            try:
-                minimum = float(min_cover)
-                maxiumum = float(max_cover)
-
-                if minimum > maxiumum:
-                    raise ValueError("Please ensure min_cloud_cover is lower than max cloud cover")
-            except ValueError:
-                raise ValueError("Please ensure min_cover and max_cover are both floats")
-
-        self.params['cloud_cover'] = "{},{}".format(min_cover, max_cover)
+        if min_cover is not None and max_cover is not None:
+            self.params['cloud_cover'] = "{},{}".format(min_cover, max_cover)
+        
         return self
 
-    def instrument(self, instrument=""):
+    def instrument(self, instrument=''):
         """
         Filter by the instrument associated with the granule.
 
         :param instrument: name of the instrument
         :returns: Query instance
         """
-
-        if not instrument:
-            raise ValueError("Please provide a value for instrument")
-
-        self.params['instrument'] = instrument
+        if instrument:
+            self.params['instrument'] = instrument
+        
         return self
 
-    def platform(self, platform=""):
+    def platform(self, platform=''):
         """
         Filter by the satellite platform the granule came from.
 
         :param platform: name of the satellite
         :returns: Query instance
         """
-
-        if not platform:
-            raise ValueError("Please provide a value for platform")
-
-        self.params['platform'] = platform
+        if platform:
+            self.params['platform'] = platform
+        
         return self
 
-    def granule_ur(self, granule_ur=""):
+    def granule_ur(self, granule_ur=''):
         """
         Filter by the granules unique ID. Note this will result in at most one granule
         being returned.
@@ -532,24 +511,22 @@ class GranuleQuery(Query):
         :param granule_ur: UUID of a granule
         :returns: Query instance
         """
-
-        if not granule_ur:
-            raise ValueError("Please provide a value for platform")
-
-        self.params['granule_ur'] = granule_ur
+        if granule_ur:
+            self.params['granule_ur'] = granule_ur
+        
         return self
 
     def _valid_state(self):
-
-        # spatial params must be paired with a collection limiting parameter
-        spatial_keys = ["point", "polygon", "bounding_box", "line"]
-        collection_keys = ["short_name", "entry_title"]
-
-        if any(key in self.params for key in spatial_keys):
-            if not any(key in self.params for key in collection_keys):
-                return False
-
-        # all good then
+        # Check if spatial parameters are used without collection filters
+        spatial_params = ['point', 'polygon', 'bounding_box', 'line']
+        collection_params = ['short_name', 'entry_title', 'instrument', 'platform']
+        
+        has_spatial = any(param in self.params for param in spatial_params)
+        has_collection = any(param in self.params for param in collection_params)
+        
+        if has_spatial and not has_collection:
+            return False
+        
         return True
 
 
