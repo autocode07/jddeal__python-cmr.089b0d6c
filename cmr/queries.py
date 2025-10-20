@@ -345,11 +345,7 @@ class Query(object):
         :param entry_title: Entry title of the collection
         :returns: Query instance
         """
-
-        entry_title = quote(entry_title)
-
-        self.params['entry_title'] = entry_title
-
+        self._filters['entry_title'] = entry_title
         return self
 
     def _build_url(self):
