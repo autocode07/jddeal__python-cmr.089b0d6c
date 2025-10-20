@@ -303,24 +303,29 @@ class Query(object):
         :param coordinates: a list of (lon, lat) tuples
         :returns: Query instance
         """
-
-        if not coordinates:
-            return self
-
-        # need at least 2 pairs of coordinates
-        if len(coordinates) < 2:
-            raise ValueError("A line requires at least 2 pairs of coordinates.")
-
-        # make sure they're all floats
-        as_floats = []
-        for lon, lat in coordinates:
-            as_floats.extend([float(lon), float(lat)])
-
-        # cast back to string for join
-        as_strs = [str(val) for val in as_floats]
-
-        self.params["line"] = ",".join(as_strs)
-
+        if not coordinates or len(coordinates) < 2:
+            raise ValueError("Line must contain at least 2 coordinate points")
+    
+        # Validate coordinates are tuples/lists of length 2
+        for coord in coordinates:
+            if not (isinstance(coord, (tuple, list)) and len(coord) == 2):
+                raise ValueError("Each coordinate must be a tuple or list of (lon, lat)")
+        
+            lon, lat = coord
+            if not isinstance(lon, (int, float)) or not isinstance(lat, (int, float)):
+                raise ValueError("Longitude and latitude must be numeric")
+        
+            if not (-180 <= lon <= 180):
+                raise ValueError("Longitude must be between -180 and 180")
+        
+            if not (-90 <= lat <= 90):
+                raise ValueError("Latitude must be between -90 and 90")
+    
+        # Format coordinates as comma-separated string of lon,lat pairs
+        coord_strings = [f"{lon},{lat}" for lon, lat in coordinates]
+        line_string = ",".join(coord_strings)
+    
+        self.params['line'] = line_string
         return self
 
     def downloadable(self, downloadable):
