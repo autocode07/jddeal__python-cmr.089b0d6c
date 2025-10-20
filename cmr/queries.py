@@ -425,7 +425,7 @@ class Query(object):
         if mode is None:
             raise ValueError("Please provide a valid mode (CMR_OPS, CMR_UAT, CMR_SIT)")
 
-        self._base_url = str(mode) + self._route
+        self._base_url = self._route + str(mode)
 
 class GranuleQuery(Query):
     """
