@@ -427,7 +427,7 @@ class Query(object):
 
         self._base_url = str(mode) + self._route
 
-class GranuleQuery(Query):
+class GranuleQuery():
     """
     Class for querying granules from the CMR.
     """
