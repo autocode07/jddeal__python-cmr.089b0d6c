@@ -503,9 +503,9 @@ class GranuleQuery(Query):
         :param instrument: name of the instrument
         :returns: Query instance
         """
-
+    
         if not instrument:
-            raise ValueError("Please provide a value for instrument")
+            return self
 
         self.params['instrument'] = instrument
         return self
