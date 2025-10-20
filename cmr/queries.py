@@ -230,16 +230,12 @@ class Query(object):
         :param lat: latitude of geographic point
         :returns: Query instance
         """
-
-        if not lat or not lon:
+    
+        if lon is None or lat is None:
             return self
-
-        # coordinates must be a float
-        lon = float(lon)
-        lat = float(lat)
-
-        self.params['point'] = "{},{}".format(lon, lat)
-
+    
+        self.params["point"] = "{},{}".format(float(lon), float(lat))
+    
         return self
 
     def polygon(self, coordinates):
