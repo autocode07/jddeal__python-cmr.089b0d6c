@@ -110,12 +110,6 @@ class Query(object):
         if not output_format:
             output_format = "json"
 
-        # check requested format against the valid format regex's
-        for _format in self._valid_formats_regex:
-            if search(_format, output_format):
-                self._format = output_format
-                return self
-
         # if we got here, we didn't find a matching format
         raise ValueError("Unsupported format '{}'".format(output_format))
 
