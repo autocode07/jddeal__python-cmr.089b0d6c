@@ -331,6 +331,7 @@ class Query(object):
         :param downloadable: True to require granules be downloadable
         :returns: Query instance
         """
+    
         if not isinstance(downloadable, bool):
             raise TypeError("Downloadable must be of type bool")
 
