@@ -15,7 +15,7 @@ CMR_OPS = "https://cmr.earthdata.nasa.gov/search/"
 CMR_UAT = "https://cmr.uat.earthdata.nasa.gov/search/"
 CMR_SIT = "https://cmr.sit.earthdata.nasa.gov/search/"
 
-class Query(object):
+class Query():
     """
     Base class for all CMR queries.
     """
