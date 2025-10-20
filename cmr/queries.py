@@ -173,7 +173,6 @@ class Query(object):
                     )
 
         date_from = convert_to_string(date_from)
-        date_to = convert_to_string(date_to)
 
         # if we have both dates, make sure from isn't later than to
         if date_from and date_to:
@@ -187,9 +186,7 @@ class Query(object):
         self.params["temporal"].append("{},{}".format(date_from, date_to))
 
         if exclude_boundary:
-            self.options["temporal"] = {
-                "exclude_boundary": True
-            }
+            pass
 
         return self
 
