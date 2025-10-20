@@ -135,64 +135,6 @@ class Query(object):
 
         return self
 
-    def temporal(self, date_from, date_to, exclude_boundary=False):
-        """
-        Filter by an open or closed date range.
-
-        Dates can be provided as a datetime objects or ISO 8601 formatted strings. Multiple
-        ranges can be provided by successive calls to this method before calling execute().
-
-        :param date_from: earliest date of temporal range
-        :param date_to: latest date of temporal range
-        :param exclude_boundary: whether or not to exclude the date_from/to in the matched range
-        :returns: GranueQuery instance
-        """
-
-        iso_8601 = "%Y-%m-%dT%H:%M:%SZ"
-
-        # process each date into a datetime object
-        def convert_to_string(date):
-            """
-            Returns the argument as an ISO 8601 or empty string.
-            """
-
-            if not date:
-                return ""
-
-            try:
-                # see if it's datetime-like
-                return date.strftime(iso_8601)
-            except AttributeError:
-                try:
-                    # maybe it already is an ISO 8601 string
-                    datetime.strptime(date, iso_8601)
-                    return date
-                except TypeError:
-                    raise ValueError(
-                        "Please provide None, datetime objects, or ISO 8601 formatted strings."
-                    )
-
-        date_from = convert_to_string(date_from)
-        date_to = convert_to_string(date_to)
-
-        # if we have both dates, make sure from isn't later than to
-        if date_from and date_to:
-            if date_from > date_to:
-                raise ValueError("date_from must be earlier than date_to.")
-
-        # good to go, make sure we have a param list
-        if "temporal" not in self.params:
-            self.params["temporal"] = []
-
-        self.params["temporal"].append("{},{}".format(date_from, date_to))
-
-        if exclude_boundary:
-            self.options["temporal"] = {
-                "exclude_boundary": True
-            }
-
-        return self
-
     def short_name(self, short_name):
         """
         Filter by short name (aka product or collection name).
@@ -351,58 +293,6 @@ class Query(object):
         self.params['entry_title'] = entry_title
 
         return self
-
-    def _build_url(self):
-        """
-        Builds the URL that will be used to query CMR.
-
-        :returns: the url as a string
-        """
-
-        # last chance validation for parameters
-        if not self._valid_state():
-            raise RuntimeError(("Spatial parameters must be accompanied by a collection "
-                                "filter (ex: short_name or entry_title)."))
-
-        # encode params
-        formatted_params = []
-        for key, val in self.params.items():
-
-            # list params require slightly different formatting
-            if isinstance(val, list):
-                for list_val in val:
-                    formatted_params.append("{}[]={}".format(key, list_val))
-            else:
-                formatted_params.append("{}={}".format(key, val))
-
-        params_as_string = "&".join(formatted_params)
-
-        # encode options
-        formatted_options = []
-        for param_key in self.options:
-            for option_key, val in self.options[param_key].items():
-
-                # all CMR options must be booleans
-                if not isinstance(val, bool):
-                    raise ValueError("parameter '{}' with option '{}' must be a boolean".format(
-                        param_key,
-                        option_key
-                    ))
-
-                formatted_options.append("options[{}][{}]={}".format(
-                    param_key,
-                    option_key,
-                    val
-                ))
-
-        options_as_string = "&".join(formatted_options)
-
-        return "{}.{}?{}&{}".format(
-            self._base_url,
-            self._format,
-            params_as_string,
-            options_as_string
-        )
 
     def _valid_state(self):
         """
