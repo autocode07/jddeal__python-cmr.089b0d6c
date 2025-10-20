@@ -51,11 +51,6 @@ class Query(object):
 
             response = get(url, params={'page_size': page_size, 'page_num': page})
 
-            try:
-                response.raise_for_status()
-            except exceptions.HTTPError as ex:
-                raise RuntimeError(ex.response.text)
-
             if self._format == "json":
                 latest = response.json()['feed']['entry']
             else:
