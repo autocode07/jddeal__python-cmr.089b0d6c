@@ -496,20 +496,6 @@ class GranuleQuery(Query):
         self.params['cloud_cover'] = "{},{}".format(min_cover, max_cover)
         return self
 
-    def instrument(self, instrument=""):
-        """
-        Filter by the instrument associated with the granule.
-
-        :param instrument: name of the instrument
-        :returns: Query instance
-        """
-
-        if not instrument:
-            raise ValueError("Please provide a value for instrument")
-
-        self.params['instrument'] = instrument
-        return self
-
     def platform(self, platform=""):
         """
         Filter by the satellite platform the granule came from.
