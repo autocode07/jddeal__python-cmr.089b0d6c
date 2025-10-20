@@ -231,9 +231,6 @@ class Query(object):
         :returns: Query instance
         """
 
-        if not lat or not lon:
-            return self
-
         # coordinates must be a float
         lon = float(lon)
         lat = float(lat)
